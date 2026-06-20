@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tocador Neon</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #000; color: #00f3ff; font-family: sans-serif; }
+        .neon-glow { text-shadow: 0 0 15px #00f3ff; }
+        .border-neon { border: 1px solid #00f3ff; box-shadow: 0 0 10px #00f3ff; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 overflow-hidden" 
+      ontouchstart="handleTouchStart(event)" 
+      ontouchmove="handleTouchMove(event)" 
+      ontouchend="handleTouchEnd()">
+
+    <h1 id="fileName" class="text-xl font-bold mb-4 neon-glow">Carregue uma música</h1>
+    
+    <div id="gestureDisplay" class="absolute text-6xl font-black text-black hidden" style="text-shadow: 0 0 15px #00f3ff;"></div>
+
+    <div class="flex gap-4">
+        <button onclick="playMusic()" class="p-4 border-neon rounded-full"><span class="text-2xl">▶</span></button>
+        <button onclick="pauseMusic()" class="p-4 border-neon rounded-full"><span class="text-2xl">⏸</span></button>
+    </div>
+
+    <button onclick="document.getElementById('file').click()" class="mt-8 px-4 py-2 border-neon">Selecionar Arquivo</button>
+    <input type="file" id="file" class="hidden" onchange="loadMusic(this)">
+    <audio id="audio"></audio>
+
+    <script>
+        const audio = document.getElementById('audio');
+        const fileNameDisplay = document.getElementById('fileName');
+        const gestureDisplay = document.getElementById('gestureDisplay');
+        let accelTimer;
+
+        function loadMusic(input) {
+            const file = input.files[0];
+            fileNameDisplay.innerText = file.name;
+            audio.src = URL.createObjectURL(file);
+        }
+
+        function playMusic() { audio.play(); }
+        function pauseMusic() { audio.pause(); }
+
+        function handleTouchStart(e) {
+            accelTimer = setTimeout(() => {
+                if (e.touches[0].clientX > window.innerWidth / 2) {
+                    const speed = e.touches.length === 2 ? 6 : 3;
+                    audio.playbackRate = speed;
+                    gestureDisplay.innerText = speed + "x";
+                    gestureDisplay.classList.remove('hidden');
+                }
+            }, 300);
+        }
+
+        function handleTouchMove() { clearTimeout(accelTimer); }
+
+        function handleTouchEnd() {
+            clearTimeout(accelTimer);
+            audio.playbackRate = 1;
+            gestureDisplay.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
